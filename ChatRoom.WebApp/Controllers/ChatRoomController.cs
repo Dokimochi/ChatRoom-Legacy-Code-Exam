@@ -165,21 +165,65 @@ namespace ChatRoom.WebApp.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddUser(string userId, UserFormModel model)
+        public async Task<IActionResult> AddUser(string userId, UserFormModel model)
         {
-            return this.NotFound();
+            MembershipResult result = await this.userService
+                .AddUserToRoomAsync(model.Id, userId, this.User.Id());
+
+            return this.MembershipResultToAction(result, model.Id, nameof(this.AddUser));
         }
 
         [HttpGet]
-        public IActionResult RemoveUser(int chatRoomId)
+        public async Task<IActionResult> RemoveUser(int chatRoomId)
         {
-            return this.NotFound();
+            ChatRoomModel room = await this.chatService.GetChatRoomAsync(chatRoomId);
+            if (room == null)
+            {
+                return this.NotFound();
+            }
+
+            if (this.User.Id() != room.OwnerId)
+            {
+                return this.Unauthorized();
+            }
+
+            UserFormModel model = await this.userService.GetUsersToRemoveAsync(chatRoomId);
+
+            return this.View(model);
         }
 
         [HttpPost]
-        public IActionResult RemoveUser(string userId, UserFormModel model)
+        public async Task<IActionResult> RemoveUser(string userId, UserFormModel model)
         {
-            return this.NotFound();
+            MembershipResult result = await this.userService
+                .RemoveUserFromRoomAsync(model.Id, userId, this.User.Id());
+
+            return this.MembershipResultToAction(result, model.Id, nameof(this.RemoveUser));
+        }
+
+        private IActionResult MembershipResultToAction(MembershipResult result, int chatRoomId, string formAction)
+        {
+            switch (result)
+            {
+                case MembershipResult.Success:
+                    // The details page shows the up-to-date list of members.
+                    return this.RedirectToAction(nameof(this.Details), new { id = chatRoomId });
+                case MembershipResult.RoomNotFound:
+                case MembershipResult.UserNotFound:
+                    return this.NotFound();
+                case MembershipResult.NotOwner:
+                    return this.Unauthorized();
+                default:
+                    this.TempData["Error"] = result switch
+                    {
+                        MembershipResult.AlreadyMember => "The user is already a member of this room.",
+                        MembershipResult.NotMember => "The user is not a member of this room.",
+                        MembershipResult.CannotRemoveOwner => "The owner cannot be removed from the room.",
+                        _ => "The request could not be completed.",
+                    };
+
+                    return this.RedirectToAction(formAction, new { chatRoomId });
+            }
         }
     }
 }
