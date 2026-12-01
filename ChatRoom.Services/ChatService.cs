@@ -52,7 +52,10 @@ namespace ChatRoom.Services
                 .Select(u => u.UserName)
                 .FirstOrDefaultAsync();
 
+            // Messages and members are two collections, so they are loaded
+            // with separate SQL queries instead of one cartesian join.
             return await this.dbContext.ChatRooms
+                .AsSplitQuery()
                 .Where(c => c.Id == chatRoomId)
                 .Select(c => new ChatRoomViewModel
                 {
@@ -116,6 +119,7 @@ namespace ChatRoom.Services
             Data.ChatRoom room = await this.dbContext.ChatRooms
                 .Include(c => c.Members)
                 .Include(c => c.Messages)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(c => c.Id == chatRoomId);
 
             if (room == null)
