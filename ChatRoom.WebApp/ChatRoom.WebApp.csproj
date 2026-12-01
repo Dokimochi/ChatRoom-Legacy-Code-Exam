@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ChatRoom.Data\ChatRoom.Data.csproj" />
+    <ProjectReference Include="..\ChatRoom.Services\ChatRoom.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>

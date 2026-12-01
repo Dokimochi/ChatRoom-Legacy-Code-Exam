@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ChatRoom.Tests.Common\ChatRoom.Tests.Common.csproj" />
-    <ProjectReference Include="..\ChatRoom.WebApp\ChatRoom.WebApp.csproj" />
+    <ProjectReference Include="..\ChatRoom.Services\ChatRoom.Services.csproj" />
   </ItemGroup>
 
 </Project>

@@ -6,6 +6,10 @@ namespace ChatRoom.Services.Contracts
 {
     public interface IUserService
     {
-        // Add methods here
+        /// <summary>
+        /// Returns the users who are not members of the room yet,
+        /// or <c>null</c> when the room does not exist.
+        /// </summary>
+        Task<UserFormModel> GetUsersToAddAsync(int chatRoomId);
     }
 }

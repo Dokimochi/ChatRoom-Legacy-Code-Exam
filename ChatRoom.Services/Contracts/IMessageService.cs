@@ -4,6 +4,9 @@ namespace ChatRoom.Services.Contracts
 {
     public interface IMessageService
     {
-        // Add methods here
+        /// <summary>
+        /// Saves a new message in the given room and returns its id.
+        /// </summary>
+        Task<int> SaveMessageAsync(int chatRoomId, string ownerId, string content);
     }
 }
